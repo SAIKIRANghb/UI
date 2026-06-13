@@ -3,34 +3,7 @@ import { FaUserCircle, FaThumbsUp, FaComment } from 'react-icons/fa';
 import { AiFillStar } from 'react-icons/ai';
 import { useAuth } from "../../AuthContext";
 import {toast} from 'sonner';
-
-const initialReviews = [
-  {
-    id: 1,
-    userName: 'Vivek Vardhan Chilluri',
-    userProfile: 'https://example.com/user1.jpg',
-    rating: 4,
-    reviewText: 'Great food and friendly service!',
-    helpfulVotes: 15,
-    comments: [
-      { id: 101, userName: 'Jane Smith', commentText: 'I agree, it was fantastic!' },
-    ],
-    date: '2023-10-15',
-  },
-  {
-    id: 2,
-    userName: 'Vivek Vardhan Chilluri',
-    userProfile: 'https://example.com/user1.jpg',
-    rating: 5,
-    reviewText: 'awesome taste and I want more',
-    helpfulVotes: 20,
-    comments: [
-      { id: 101, userName: 'Jane Smith', commentText: 'I agree, it was fantastic!' },
-    ],
-    date: '2023-11-15',
-  },
-  // Add more review objects as needed
-];
+import { reviewsApi } from "@/api/reviewsApi";
 
 const RestaurantReviews = ({restaurantId}) => {
     const [allReviews, setAllReviews] = useState([]);
@@ -63,23 +36,11 @@ const RestaurantReviews = ({restaurantId}) => {
   };
 
   const getReviews = async(restaurantId)=>{
-    const url = `${import.meta.env.VITE_HUNGREZY_API}/api/review/restaurant/${restaurantId}`;
     try{
-      const response = await fetch(url, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-      if (!response.ok) {
-        console.error('Failed to fetch reviews');
-        return [];
-      }
-      const result = await response.json();
-      console.log(result)
-      return result.data;
+      return await reviewsApi.byRestaurant(restaurantId);
     }catch(error){
         console.error(error);
+        return [];
     }
   }
 
@@ -94,23 +55,10 @@ const RestaurantReviews = ({restaurantId}) => {
   },[])
 
   const postReview = async(restaurantReview,accessToken)=>{
-    const url = `${import.meta.env.VITE_HUNGREZY_API}/api/review/restaurant/${restaurantId}`;
     try{
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${accessToken}`, 
-        },
-        body: JSON.stringify(restaurantReview)
-      });
-      if (!response.ok) {
-        toast.error('Failed to post review');
-        return;
-      }
-      const result = await response.json();
+      const created = await reviewsApi.createForRestaurant(restaurantId, restaurantReview, accessToken);
       toast.success("Review posted succesfully!");
-      return result.data;
+      return created;
     }catch(error){
         console.error(error);
         toast.error(error.message);

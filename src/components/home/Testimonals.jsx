@@ -1,6 +1,5 @@
 import { FaQuoteLeft, FaQuoteRight } from "react-icons/fa";
 import { motion, useAnimation } from "framer-motion";
-import testimonialsData from "./../../data/testimonals";
 import { useInView } from "react-intersection-observer";
 import { useEffect, useState } from "react";
 
@@ -67,10 +66,10 @@ const Testimonials = () => {
             <FaQuoteLeft className="w-10 h-10 text-orange-300 absolute -left-2 -top-2" />
             <FaQuoteRight className="w-10 h-10 text-orange-300 absolute -right-2 -bottom-2" />
             <p className="text-gray-800 text-center font-light mt-2">
-              {testimonial.message}
+              {testimonial.message || testimonial.review || testimonial.comment}
             </p>
             <p className="text-gray-600 text-center font-semibold mt-2">
-              - {testimonial.name}
+              - {testimonial.name || testimonial.userId?.firstName || "Customer"}
             </p>
           </motion.div>
         ))}

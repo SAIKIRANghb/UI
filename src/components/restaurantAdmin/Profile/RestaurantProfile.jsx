@@ -15,10 +15,10 @@ const EditMenu = () => {
   const image = useRef(null);
   const restaurantName = "Pista House";
   const restaurantEmail = "pistahouse@gmail.com";
-  const [area, setArea] = useState("Hitech City");
-  const [city, setCity] = useState("Hyderabad");
-  const [address, setAddress] = useState("Hitech City, Hyderabad");
-  const [pincode, setPinCodde] = useState("500081");
+  const [area, setArea] = useState("");
+  const [city, setCity] = useState("");
+  const [address, setAddress] = useState("");
+  const [pincode, setPinCodde] = useState("");
   const [selectedFile, setSelectedFile] = useState(null);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -177,19 +177,13 @@ const EditMenu = () => {
               </div>
 
               <div className="form-floating">
-                <select
-                  className={`form-select focus:shadow-none focus:border-amber-600 rounded-md w-full h-full cursor-pointer `}
+                <input
+                  className={`form-control focus:shadow-none focus:border-amber-600 rounded-md w-full h-full`}
                   id="city"
+                  type="text"
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
-                >
-                  <option value="Hyderabad">Hyderabad</option>
-                  <option value="Bangalore">Bangalore</option>
-                  <option value="Chennai">Chennai</option>
-                  <option value="Mumbai">Mumbai</option>
-                  <option value="Delhi">Delhi</option>
-                  <option value="Kolkata">Kolkata</option>
-                </select>
+                />
                 <label htmlFor="city">City</label>
               </div>
             </div>

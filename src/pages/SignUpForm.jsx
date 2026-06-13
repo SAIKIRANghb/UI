@@ -70,7 +70,7 @@ const SignUpForm = () => {
         toast.error(result.message)
         return ;
       }
-      toast.info('Please check you email for verification code.')
+      toast.info('Please check your email for verification code.')
       setCurrStep(2);
     
     } catch (error) {
@@ -97,8 +97,8 @@ const SignUpForm = () => {
   
       if (!response.ok) {
         // Handle non-successful responses here
-        console.error('Error:', response.status, response.statusText);
-        toast.error('Verification failed! Please try again.');
+        const result = await response.json();
+        toast.error(result.message || 'Verification failed! Please try again.');
         setCurrStep(1);
         return null;
       }

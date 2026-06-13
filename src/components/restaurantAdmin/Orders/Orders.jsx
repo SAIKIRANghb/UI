@@ -16,15 +16,14 @@ import { MdFoodBank } from "react-icons/md";
 import { RxCross2 } from "react-icons/rx";
 import { useEffect, useState } from "react";
 import { FaChevronRight } from "react-icons/fa6";
-import { ordersData } from "../../../data/orderItems";
 import { Link } from "react-router-dom";
 import { IoEye } from "react-icons/io5";
 import { HiMiniBolt } from "react-icons/hi2";
 import { useAuth } from "../../../AuthContext";
 import { format } from "date-fns";
 import { toast } from "sonner";
-import { MdCancel } from "react-icons/md";
 import Counter from "../../Counter";
+import { ordersApi } from "@/api/ordersApi";
 
 const Orders = () => {
   const [statusFilter, setStatusFilter] = useState("all");
@@ -32,7 +31,7 @@ const Orders = () => {
   const [customerFilter, setCustomerFilter] = useState("all");
   const [orders, setOrders] = useState([]);
   const [customers, setCustomers] = useState(null);
-  const { user, accessToken, loading } = useAuth();
+  const { user, accessToken } = useAuth();
   const emptyStats = {
     totalOrders: 0,
     averageRevenuePerOrder: 0,
@@ -43,28 +42,11 @@ const Orders = () => {
   const [stats, setStats] = useState(emptyStats);
 
   const fetchRestaurantOrders = async (restaurantId, status, customerId) => {
-    let url = `${
-      import.meta.env.VITE_HUNGREZY_API
-    }/api/order/restaurant/${restaurantId}?status=${status}`;
-    if (customerId) url += `&cutomerId=${customerId}`;
     try {
-      const response = await fetch(url, {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${accessToken}`,
-        },
-      });
-      if (!response.ok) {
-        console.log("Failed to fetch orders");
-        return [];
-      }
-      const result = await response.json();
-      console.log(result);
-      if (!result.data) return [];
-      return result.data;
+      return await ordersApi.restaurantOrders(restaurantId, { status, customerId }, accessToken);
     } catch (error) {
       console.log(error);
+      return [];
     }
   };
 
@@ -74,25 +56,11 @@ const Orders = () => {
     date,
     customerId
   ) => {
-    let url = `${
-      import.meta.env.VITE_HUNGREZY_API
-    }/api/order/restaurant/stats/filters/${restaurantId}?status=${status}&date=${date}&customerId=${customerId}`;
     try {
-      const response = await fetch(url, {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${accessToken}`,
-        },
-      });
-      if (!response.ok) {
-        console.log("Failed to fetch orders stats");
-        return emptyStats;
-      }
-      const result = await response.json();
-      return result.data;
+      return await ordersApi.restaurantFilteredStats(restaurantId, { status, date, customerId }, accessToken);
     } catch (error) {
       console.log(error);
+      return emptyStats;
     }
   };
 
@@ -115,7 +83,6 @@ const Orders = () => {
     const fetchData = async () => {
       if (user) {
         const data = await fetchRestaurantOrders(user?._id, "all", null);
-        const temp = [];
         setOrders(data);
       }
     };
@@ -143,24 +110,8 @@ const Orders = () => {
   };
 
   const updateOrderStatus = async (orderId, status) => {
-    let url = `${
-      import.meta.env.VITE_HUNGREZY_API
-    }/api/order/status/${orderId}`;
     try {
-      const response = await fetch(url, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${accessToken}`,
-        },
-        body: JSON.stringify({ status }),
-      });
-      if (!response.ok) {
-        console.log("Failed to update order status");
-        toast.error("Failed to update order status");
-        return false;
-      }
-      const result = await response.json();
+      await ordersApi.updateStatus(orderId, status, accessToken);
       toast.success("Order status updated successfully");
       return true;
     } catch (error) {
@@ -169,10 +120,6 @@ const Orders = () => {
       return false;
     }
   };
-
-  // useEffect(() => {
-  //   setOrders(ordersData);
-  // }, [statusFilter, dateFilter, orders]);
 
   const filteredOrders = orders.filter((order) => {
     if (

@@ -17,7 +17,7 @@ const EmailAndOTP = ({email,handleEmail,setSignInWithOTP,validateEmail}) => {
 
     const handleVerifyOTP = async(verificationCode)=>{
       try{
-        const response = await fetch(`${import.meta.env.VITE_HUNGREZY_API}/api/auth//signin-otp/verify-code`, {
+        const response = await fetch(`${import.meta.env.VITE_HUNGREZY_API}/api/auth/signin-otp/verify-code`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email, user_role,verificationCode }),
@@ -42,7 +42,7 @@ const EmailAndOTP = ({email,handleEmail,setSignInWithOTP,validateEmail}) => {
     const handleSendOTP = async()=>{
       if(!validateEmail(email))return;
       try{
-        const response = await fetch(`${import.meta.env.VITE_HUNGREZY_API}/api/auth//signin-otp/send-verification-code`, {
+        const response = await fetch(`${import.meta.env.VITE_HUNGREZY_API}/api/auth/signin-otp/send-verification-code`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email, user_role }),
@@ -53,6 +53,7 @@ const EmailAndOTP = ({email,handleEmail,setSignInWithOTP,validateEmail}) => {
           toast.error(error);
           return;
         }
+        toast.info('Please check your email for verification code.')
         setShowOTP(true)
       }catch(error){
         console.log(error);

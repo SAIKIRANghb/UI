@@ -5,8 +5,6 @@ import maestro from "./../../assets/maestro.png";
 import visa from "./../../assets/visa.png";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { selectUser } from '../../redux/slices/userSlice';
-import {addOrder} from '../../redux/slices/ordersSlice';
 import { useAuth } from "../../AuthContext";
 import {
   selectCartItems,
@@ -33,7 +31,6 @@ const CheckOutForm = () => {
     hidden: { opacity: 0, x: 0 },
     visible: { opacity: 1, x: 0, transition: { duration: 0.8 } },
   };
-  const currentUser = useSelector(selectUser);
   const [selectedTab, setSelectedTab] = useState("card");
   const navigate = useNavigate()
   if(!loading && !user)navigate('/signin');
@@ -61,13 +58,9 @@ const CheckOutForm = () => {
       },
     }
     await placeOrder(order);
-   // dispatch(addOrder(order)); // todo: need to change according to new order strucutre after fetching from api.
-   
-   
   }
 
   const placeOrder = async(order)=>{
-    console.log(order);
     const url = `${import.meta.env.VITE_HUNGREZY_API}/api/order/place`;
     try{
       const response = await fetch(url, {
@@ -86,7 +79,6 @@ const CheckOutForm = () => {
       toast.success("Order places succesfully!");
       dispatch(clearCart());
       navigate('/profile');
-      console.log(result)
     }catch(error){
         console.error(error);
         toast.error(error.message);

@@ -1,5 +1,4 @@
 import { FaChevronRight, FaCalendarAlt, FaUser } from "react-icons/fa";
-import { ordersData } from "../../../data/orderItems";
 import { useParams } from "react-router-dom";
 import { Badge, Text } from "@tremor/react";
 import { BadgeCheckIcon } from "@heroicons/react/outline";
@@ -19,7 +18,7 @@ import { format } from 'date-fns';
 const Order = () => {
   const [order,setOrder] = useState(null);
   const { id } = useParams();
-  const {user,accessToken,loading} = useAuth()
+  const {user,accessToken} = useAuth()
 
 
   const fetchRestaurantOrders = async(id)=>{

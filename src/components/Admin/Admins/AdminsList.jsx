@@ -1,14 +1,11 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { MdEmail, MdPhone } from "react-icons/md";
+import { MdEmail } from "react-icons/md";
 import { IoEye } from "react-icons/io5";
-import { BiShareAlt } from "react-icons/bi";
 import { FaShareSquare } from "react-icons/fa";
 import { toast } from "sonner";
 import {
   Switch,
-  Select,
-  SelectItem,
   Table,
   TableBody,
   TableCell,
@@ -19,7 +16,6 @@ import {
 import AdminSkeleton from "./AdminSkeleton";
 
 const AdminsList = () => {
-  const [dateFilter, setDateFilter] = useState("all");
   const [admins, setAdmins] = useState([]);
   const [loading, setLoading] = useState(false);
 
@@ -33,7 +29,7 @@ const AdminsList = () => {
       const response = await fetch(
         `${import.meta.env.VITE_HUNGREZY_API}/api/admin/all`
       );
-      const { data } = await response.json();
+      await response.json();
       setAdmins(data);
       setLoading(false);
     } catch (error) {
@@ -53,7 +49,7 @@ const AdminsList = () => {
           body: JSON.stringify({ active: isActive }),
         }
       );
-      const { data } = await response.json();
+      await response.json();
       setAdmins((prevAdmins) =>
         prevAdmins.map((admin) =>
           admin._id === adminId ? { ...admin, active: isActive } : admin

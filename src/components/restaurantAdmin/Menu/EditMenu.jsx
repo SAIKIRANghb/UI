@@ -2,7 +2,6 @@ import { motion } from "framer-motion";
 import { FaChevronRight } from "react-icons/fa6";
 import { useLocation, useParams } from "react-router-dom";
 import { FiSave } from "react-icons/fi";
-import { TiArrowBackOutline } from "react-icons/ti";
 import { MdDelete, MdOutlinePublic } from "react-icons/md";
 import { RiDraftLine } from "react-icons/ri";
 import { FormControl, FormLabel, Switch } from "@chakra-ui/react";
@@ -67,7 +66,6 @@ const EditMenu = () => {
       return;
     }
 
-    console.log(result.data[category][item]);
     setMenuItem({
       name: item,
       price: result.data[category][item].price,
@@ -110,8 +108,6 @@ const EditMenu = () => {
     );
 
     const result = await response.json();
-    console.log(result);
-
     if (!response.ok) {
       const error = result.message;
       toast.error(error);

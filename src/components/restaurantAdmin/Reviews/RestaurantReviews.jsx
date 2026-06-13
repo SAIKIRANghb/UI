@@ -4,8 +4,8 @@ import { FaChevronRight } from "react-icons/fa6";
 import ReviewCard from "./RestaurantReviewCard";
 import { Image } from "@chakra-ui/react";
 import error from "../../../assets/error.png";
-import { reviewsData } from "../../../data/reviews";
 import { useAuth } from "../../../AuthContext";
+import { reviewsApi } from "@/api/reviewsApi";
 
 const RestaurantReviews = () => {
   const [ratingFilter, setRatingFilter] = useState("all");
@@ -13,22 +13,11 @@ const RestaurantReviews = () => {
   const [reviewsData,setReviewsData] = useState([]);
   const {user} = useAuth()
   const getReviews = async(restaurantId)=>{
-    const url = `${import.meta.env.VITE_HUNGREZY_API}/api/review/restaurant/${restaurantId}`;
     try{
-      const response = await fetch(url, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-      if (!response.ok) {
-        console.error('Failed to fetch reviews');
-        return [];
-      }
-      const result = await response.json();
-      return result.data;
+      return await reviewsApi.byRestaurant(restaurantId);
     }catch(error){
         console.error(error);
+        return [];
     }
   }
 

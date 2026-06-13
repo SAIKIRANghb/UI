@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { IoLocationOutline } from "react-icons/io5";
 import { FaLocationCrosshairs } from "react-icons/fa6";
-import axios from 'axios';
+import { restaurantsApi } from "@/api/restaurantsApi";
 
 const LocationSearch = ({isSticky,searchText,setSearchText}) => {
  
@@ -18,25 +18,9 @@ const LocationSearch = ({isSticky,searchText,setSearchText}) => {
     fetchKeys();
   }, []);
 
-  // const fetchKeys = () => {
-  //   // Fetch keys from the server using the /getAllKeys route
-  //   fetch(`${import.meta.env.VITE_HUNGREZY_API}/restaurant/locations`)
-  //     .then(response => response.json())
-  //     .then(data => {
-  //       const { keysAtLevel1, keysAtLevel2 } = data;
-  //       setKeysAtLevel1(keysAtLevel1);
-  //       setKeysAtLevel2(keysAtLevel2);
-  //     })
-  //     .catch(error => {
-  //       console.error('Error fetching keys:', error);
-  //     });
-  // };
-
   const fetchKeys = () => {
-    fetch(`${import.meta.env.VITE_HUNGREZY_API}/api/restaurant/locations`)
-      .then(response => response.json())
-      .then(data => {
-        const { data: locations } = data; // Assuming the locations are nested under the 'data' key
+    restaurantsApi.locations()
+      .then(locations => {
         setKeysAtLevel1(Object.keys(locations));
         setKeysAtLevel2(locations);
       })
@@ -66,7 +50,7 @@ const LocationSearch = ({isSticky,searchText,setSearchText}) => {
     // Arrange key2s alphabetically within each key1
     const sortedResults = sortedKey1s.map(key1 => ({
       key1,
-      key2s: keysAtLevel2[key1].slice().sort(),
+      key2s: (keysAtLevel2[key1] || []).slice().sort(),
     }));
   
     setInitialResult(sortedResults);
@@ -83,7 +67,7 @@ const LocationSearch = ({isSticky,searchText,setSearchText}) => {
         // Arrange key2s alphabetically within each key1
         const sortedResults = sortedKey1s.map(key1 => ({
         key1,
-        key2s: keysAtLevel2[key1].slice().sort(),
+        key2s: (keysAtLevel2[key1] || []).slice().sort(),
         }));
     
         setInitialResult(sortedResults);
@@ -119,7 +103,7 @@ const LocationSearch = ({isSticky,searchText,setSearchText}) => {
 const filterResults = (searchText) => {
   searchText = searchText.toLowerCase();
   return keysAtLevel1.reduce((filteredResults, key1) => {
-    const matchingKey2s = keysAtLevel2[key1].filter(key2 =>
+    const matchingKey2s = (keysAtLevel2[key1] || []).filter(key2 =>
       key2.toLowerCase().includes(searchText)
     );
 
@@ -151,34 +135,12 @@ const filterResults = (searchText) => {
   }, [searchText]);
 
 
-  const locateMe = async () => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        async (position) => {
-          const { latitude, longitude } = position.coords;
-
-          // Use the OpenCage Geocoding API to get the address
-          const apiKey = '78c1d7dfb8434e56a448612a32758adf';
-          const geocodingApiUrl = `https://api.opencagedata.com/geocode/v1/json?key=${apiKey}&q=${latitude}+${longitude}&language=en`;
-
-          try {
-            const response = await axios.get(geocodingApiUrl);
-            let city = response.data.results[0].components.suburb;
-            const state = response.data.results[0].components.state;
-            console.log(response.data.results[0].components);
-            if(!city)city =  response.data.results[0].components.village;
-            setSearchText(`${city}-${state}`);
-            setSearchResults([]); // Clear search results
-          } catch (error) {
-            console.error('Error fetching address:', error.message);
-          }
-        },
-        (error) => {
-          console.error('Error getting location:', error.message);
-        }
-      );
-    } else {
-      alert('Geolocation is not supported by your browser.');
+  const locateMe = () => {
+    const firstCity = keysAtLevel1[0];
+    const firstArea = firstCity && keysAtLevel2[firstCity] && keysAtLevel2[firstCity][0];
+    if (firstCity && firstArea) {
+      setSearchText(`${firstCity} - ${firstArea}`);
+      setSearchResults([]);
     }
   };
   

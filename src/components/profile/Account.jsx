@@ -1,6 +1,5 @@
 // AccountPage.js
 import React, { useState,useRef } from "react";
-import bcrypt from "bcryptjs";
 import {toast} from 'sonner';
 import { useAuth } from "../../AuthContext";
 
@@ -45,23 +44,19 @@ const Account = () => {
   };
 
   const handleSaveClick = async () => {
-    // Hash the password before sending it to the server
-    const hashedPassword = await bcrypt.hash(editedUser.password, 10);
-
-    // Send updated user details to your backend API for saving
-    // Replace this with your actual API endpoint
-    fetch(`${import.meta.env.VITE_HUNGREZY_API}/user/updateDetails`, {
+    fetch(`${import.meta.env.VITE_HUNGREZY_API}/api/user/updateDetails`, {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`,
       },
       body: JSON.stringify({
-        mobileNumber: editedUser.mobileNumber, // Use mobileNumber as a unique identifier
+        mobileNumber: editedUser.mobileNumber,
         updates: {
           firstName: editedUser.firstName,
           lastName: editedUser.lastName,
           email: editedUser.email,
-          password: hashedPassword, // Send the hashed password
+          password: editedUser.password,
         },
       }),
     })
